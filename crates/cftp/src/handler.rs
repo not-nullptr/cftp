@@ -20,6 +20,10 @@ pub trait FtpHandler: Send + Sync {
         password: &str,
     ) -> impl Future<Output = Result<bool, Self::Err>>;
 
+    fn mkd(&mut self, path: &Path) -> impl Future<Output = bool>;
+    fn exists(&mut self, path: &Path) -> impl Future<Output = bool>;
+    fn get_file_size(&mut self, path: &Path) -> impl Future<Output = u32>;
+    fn get_modified_date(&mut self, path: &Path) -> impl Future<Output = DateTime<Utc>>;
     fn cwd(&mut self) -> impl Future<Output = Option<&Path>>;
     fn set_cwd(&mut self, path: &Path) -> impl Future<Output = bool>;
     fn ls(&mut self) -> impl Future<Output = Result<Vec<FileListing>, Self::Err>>;

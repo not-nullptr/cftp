@@ -741,6 +741,7 @@ dependencies = [
  "anyhow",
  "cftp",
  "chrono",
+ "futures-util",
  "rcgen",
  "thiserror",
  "tokio",

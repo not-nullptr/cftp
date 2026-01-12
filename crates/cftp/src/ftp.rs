@@ -264,6 +264,68 @@ where
             tracing::info!(command = ?command, "handling command");
 
             match command {
+                Command::Mkd(mkd) => {
+                    if !self.handler.set_cwd(&mkd.dir).await {
+                        self.write(FtpResponse::simple(SimpleReturnCode::FileUnavailable))
+                            .await?;
+                        continue;
+                    }
+
+                    self.write(FtpResponse::DirectoryCreated(
+                        mkd.dir.to_str().unwrap().to_string(),
+                    ))
+                    .await?;
+                }
+
+                Command::Size(size) => {
+                    if self.handler.exists(&size.file).await {
+                        let file_size = self.handler.get_file_size(&size.file).await;
+
+                        self.write(FtpResponse::simple_msg(
+                            SimpleReturnCode::FileStatus,
+                            file_size.to_string(),
+                        ))
+                        .await?;
+                    } else {
+                        self.write(FtpResponse::simple(SimpleReturnCode::FileUnavailable))
+                            .await?;
+                    }
+                }
+
+                Command::Mdtm(mdtm) => {
+                    if self.handler.exists(&mdtm.path).await {
+                        let path_modified_date = self.handler.get_modified_date(&mdtm.path).await;
+
+                        self.write(FtpResponse::simple_msg(
+                            SimpleReturnCode::FileStatus,
+                            path_modified_date.format("%Y%m%d%H%M%S").to_string(),
+                        ))
+                        .await?;
+                    } else {
+                        self.write(FtpResponse::simple(SimpleReturnCode::FileUnavailable))
+                            .await?;
+                    }
+                }
+
+                Command::Prot(protocol) => {
+                    println!("protocol.level {}", protocol.level);
+                    match protocol.level.as_str() {
+                        "C" => {
+                            self.write(FtpResponse::simple_msg(
+                                SimpleReturnCode::Ok,
+                                "Protection level set to Clear",
+                            ))
+                            .await?;
+                        }
+                        _ => {
+                            self.write(FtpResponse::simple(
+                                SimpleReturnCode::ParameterNotImplemented,
+                            ))
+                            .await?;
+                        }
+                    }
+                }
+
                 Command::Pwd(_) => {
                     let path = self.handler.cwd().await;
                     if let Some(path) = path {
