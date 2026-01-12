@@ -11,9 +11,12 @@
 use cftp::{
     FtpHandler,
     code::SimpleReturnCode,
+    command::user,
     io::{AsyncRead, AsyncWrite, Compat},
     tcp::{TcpFactory, TcpFactoryError},
 };
+use chrono::{DateTime, Utc};
+use futures_util::AsyncReadExt;
 use std::{
     net::{IpAddr, Ipv4Addr},
     path::Path,
@@ -67,6 +70,7 @@ impl FtpHandler for Handler {
     type Io = Compat<TcpStream>;
 
     async fn authenticate(&mut self, username: &str, password: &str) -> Result<bool, Self::Err> {
+        println!("AUTHENTICATE: {}, {}", username, password);
         Ok(true)
     }
 
@@ -124,6 +128,25 @@ impl FtpHandler for Handler {
     where
         R: AsyncRead + Unpin + Send,
     {
+        let mut buf = Vec::new();
+        reader.read_to_end(&mut buf).await;
+        // println!("{:?}", buf);
         Ok(())
+    }
+
+    async fn mkd(&mut self, path: &Path) -> bool {
+        true
+    }
+
+    async fn get_file_size(&mut self, path: &Path) -> u32 {
+        10
+    }
+
+    async fn get_modified_date(&mut self, path: &Path) -> DateTime<Utc> {
+        DateTime::<Utc>::from_timestamp_secs(10).unwrap()
+    }
+
+    async fn exists(&mut self, path: &Path) -> bool {
+        false
     }
 }

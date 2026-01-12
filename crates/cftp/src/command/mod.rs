@@ -1,11 +1,15 @@
 pub mod auth;
 pub mod cwd;
 pub mod impl_command;
+pub mod mdtm;
+pub mod mkd;
 pub mod opts;
 pub mod pass;
+pub mod prot;
 pub mod retr;
 pub mod rnfr;
 pub mod rnto;
+pub mod size;
 pub mod stor;
 pub mod r#type;
 pub mod user;
@@ -40,4 +44,8 @@ impl_command! {
     Pbsz | "PBSZ" => pbsz,
     Rnfr | "RNFR" => rnfr,
     Rnto | "RNTO" => rnto,
+    Mkd | "MKD" => mkd,
+    Size | "SIZE" => size,
+    Mdtm | "MDTM" => mdtm,
+    Prot | "PROT" => prot,
 }
